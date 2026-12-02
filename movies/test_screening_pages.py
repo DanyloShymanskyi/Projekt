@@ -64,7 +64,7 @@ class ScreeningPageTests(SimpleTestCase):
 
     def test_missing_backend_and_empty_list(self):
         self.assertIn('nie są jeszcze dostępne', self.render(ready=False))
-        with override_settings(ROOT_URLCONF='movies.urls'):
+        with override_settings(ROOT_URLCONF='django.contrib.auth.urls'):
             html = self.render()
             self.assertIn('Zapisy są chwilowo niedostępne', html)
             self.assertNotIn('<form', html)

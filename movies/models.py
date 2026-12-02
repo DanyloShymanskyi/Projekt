@@ -35,3 +35,29 @@ class Review(models.Model):
 
     def __str__(self):
         return f'{self.user} - {self.production}: {self.rating}'
+
+
+class Show(models.Model):
+    film = models.ForeignKey(Production, on_delete=models.CASCADE, related_name='shows')
+    date = models.DateTimeField('data')
+    place = models.CharField('miejsce', max_length=200)
+    seats = models.PositiveIntegerField('liczba miejsc', validators=[MinValueValidator(1)])
+
+    class Meta:
+        ordering = ['date', 'id']
+        constraints = [models.CheckConstraint(condition=Q(seats__gte=1), name='show_has_seats')]
+
+    def __str__(self):
+        return f'{self.film} - {self.place}'
+
+
+class Booking(models.Model):
+    show = models.ForeignKey(Show, on_delete=models.CASCADE, related_name='bookings')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='bookings')
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['show', 'user'], name='one_booking_per_user')]
+
+    def __str__(self):
+        return f'{self.user} - {self.show}'
