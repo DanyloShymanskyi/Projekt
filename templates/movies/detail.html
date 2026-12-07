@@ -1,46 +1,64 @@
 {% extends 'base.html' %}
 {% block title %}{{ film.title }} — Ocena filmów{% endblock %}
 {% block content %}
-<a href="{% url 'catalog' %}">Wróć do katalogu</a>
-<div class="row g-4 mt-1 mb-4">
-    <div class="col-md-4">
-        {% if film.poster %}
-            <img class="poster large" src="{{ film.poster }}" alt="Plakat: {{ film.title }}">
-        {% else %}
-            <div class="poster large empty">Brak plakatu</div>
-        {% endif %}
-    </div>
-    <div class="col-md-8">
-        <h1>{{ film.title }}</h1>
-        <p class="text-secondary">{{ film.get_kind_display }} · {{ film.genre }} · {{ film.year }}</p>
-        <p class="h4 mb-3">{% if average %}Średnia: {{ average|floatformat:1 }} / 10{% else %}Brak ocen{% endif %}</p>
-        <div>{{ film.description|linebreaks }}</div>
-    </div>
+<div class="mb-3">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog' %}">&larr; Wróć do katalogu</a>
 </div>
+<section class="box mb-4">
+    <div class="row g-4 align-items-start">
+        <div class="col-md-4">
+            {% if film.poster %}
+                <img class="poster large" src="{{ film.poster }}" alt="Plakat: {{ film.title }}">
+            {% else %}
+                <div class="poster large empty">Brak plakatu</div>
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <h1 class="mb-2">{{ film.title }}</h1>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="meta-pill">{{ film.get_kind_display }}</span>
+                <span class="meta-pill">{{ film.genre }}</span>
+                <span class="meta-pill">{{ film.year }}</span>
+            </div>
+            <p class="mb-3">
+                <span class="rating-badge">{% if average %}Średnia: {{ average|floatformat:1 }} / 10{% else %}Brak ocen{% endif %}</span>
+            </p>
+            <div>{{ film.description|linebreaks }}</div>
+        </div>
+    </div>
+</section>
 {% include 'movies/screenings.html' %}
 <section class="box mb-4">
-    <h2 class="h4">Twoja ocena</h2>
+    <h2 class="h4 mb-2">Twoja ocena</h2>
     {% if user.is_authenticated %}
-        <p>Kolejne wysłanie formularza zmienia Twoją poprzednią ocenę i opinię.</p>
+        <p class="text-secondary small">Kolejne wysłanie formularza zmienia Twoją poprzednią ocenę i opinię.</p>
         <form class="form" method="post" action="{% url 'add_review' film.pk %}">
             {% csrf_token %}
             {{ form.as_p }}
             <button class="btn btn-primary" type="submit">Zapisz ocenę</button>
         </form>
     {% else %}
-        <p class="mb-0"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się</a>, aby ocenić ten tytuł.</p>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <p class="mb-0 text-secondary">Zaloguj się, aby ocenić ten tytuł i dodać opinię.</p>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się</a>
+        </div>
     {% endif %}
 </section>
 <section>
-    <h2 class="h4">Opinie użytkowników</h2>
+    <h2 class="h4 mb-3">Opinie użytkowników <span class="text-secondary small">({{ reviews|length }})</span></h2>
     {% for review in reviews %}
-        <article class="box mb-3">
-            <h3 class="h6">{{ review.user.username }} — {{ review.rating }} / 10</h3>
-            <p class="text-secondary small">{{ review.created|date:'d.m.Y H:i' }}</p>
-            {% if review.text %}{{ review.text|linebreaks }}{% else %}<p class="mb-0">Ocena bez opinii.</p>{% endif %}
+        <article class="box box-interactive mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                    <h3 class="h6 mb-0">{{ review.user.username }}</h3>
+                    <p class="text-secondary small mb-0">{{ review.created|date:'d.m.Y H:i' }}</p>
+                </div>
+                <span class="rating-badge">{{ review.rating }} / 10</span>
+            </div>
+            {% if review.text %}<div class="mt-2">{{ review.text|linebreaks }}</div>{% else %}<p class="mb-0 text-secondary">Ocena bez opinii.</p>{% endif %}
         </article>
     {% empty %}
-        <p>Ten tytuł nie ma jeszcze opinii.</p>
+        <div class="box text-secondary">Ten tytuł nie ma jeszcze opinii.</div>
     {% endfor %}
 </section>
 {% endblock %}

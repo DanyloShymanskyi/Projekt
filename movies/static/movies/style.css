@@ -2,10 +2,14 @@ body {
     background: #121212;
     color: #e0e0e0;
     overflow-wrap: anywhere;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 header.bg-dark {
     background: #0a0a0a !important;
+    border-bottom: 1px solid #2c2c2c;
 }
 
 a {
@@ -21,9 +25,14 @@ header a {
     text-decoration: none;
 }
 
-header a:hover {
+header a:hover,
+header a.nav-active {
     color: #ff6870;
     text-decoration: underline;
+}
+
+header a.nav-active {
+    font-weight: 600;
 }
 
 .brand {
@@ -32,15 +41,138 @@ header a:hover {
     font-weight: bold;
 }
 
+.brand:hover {
+    color: #ff3b44;
+    text-decoration: none;
+}
+
 main {
-    min-height: 80vh;
+    flex: 1 0 auto;
 }
 
 .box {
     padding: 20px;
     background: #1e1e1e;
     border: 1px solid #444;
+    border-radius: 8px;
+}
+
+.box-interactive {
+    transition: border-color 0.15s ease;
+}
+
+.box-interactive:hover {
+    border-color: #666;
+}
+
+.item-card {
+    padding: 16px;
+    background: #171717;
+    border: 1px solid #353535;
     border-radius: 6px;
+    transition: border-color 0.15s ease;
+}
+
+.item-card:hover {
+    border-color: #5a5a5a;
+}
+
+.flash {
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background: #1e1e1e;
+    border: 1px solid #444;
+    border-left: 4px solid #ff6870;
+    border-radius: 6px;
+}
+
+.flash-success {
+    background: #16241c;
+    border-color: #2f5c42;
+    border-left-color: #2ecc71;
+}
+
+.flash-error {
+    background: #261618;
+    border-color: #6e282e;
+    border-left-color: #e50914;
+}
+
+.flash-info {
+    background: #16202b;
+    border-color: #2e4c6b;
+    border-left-color: #4dabf7;
+}
+
+.flash-warning {
+    background: #262215;
+    border-color: #665824;
+    border-left-color: #f1c40f;
+}
+
+.rating-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(229, 9, 20, 0.16);
+    border: 1px solid #e50914;
+    color: #ff9399;
+    font-weight: 600;
+    font-size: 0.92rem;
+    white-space: nowrap;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid #555;
+    background: #252525;
+    color: #e0e0e0;
+}
+
+.status-joined {
+    background: rgba(46, 204, 113, 0.14);
+    border-color: #2ecc71;
+    color: #7bed9f;
+}
+
+.status-open {
+    background: rgba(229, 9, 20, 0.14);
+    border-color: #e50914;
+    color: #ff9399;
+}
+
+.status-full {
+    background: rgba(241, 196, 15, 0.14);
+    border-color: #d4ac0d;
+    color: #f7dc6f;
+}
+
+.status-closed {
+    background: #242424;
+    border-color: #555;
+    color: #aaa;
+}
+
+.empty-state {
+    padding: 16px;
+    background: #171717;
+    border: 1px dashed #444;
+    border-radius: 6px;
+    color: #bbb;
+}
+
+.meta-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 4px;
+    background: #292929;
+    border: 1px solid #444;
+    color: #d0d0d0;
+    font-size: 0.88rem;
 }
 
 form.row {
@@ -98,12 +230,58 @@ form.row {
 }
 
 .errorlist {
+    list-style: none;
+    padding: 8px 12px;
+    margin: 0 0 12px;
+    background: #261618;
+    border: 1px solid #8c2329;
+    border-radius: 4px;
     color: #ff9399;
+    font-size: 0.92rem;
+}
+
+.form p {
+    margin-bottom: 14px;
+}
+
+.form ul:not(.errorlist) {
+    color: #bbb;
+    font-size: 0.88rem;
+    padding-left: 1.2rem;
+    margin-bottom: 14px;
 }
 
 .card {
     background: #1e1e1e;
     border-color: #444;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.card:hover {
+    border-color: #666;
+    transform: translateY(-2px);
+}
+
+.rank-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 6px;
+    background: #292929;
+    border: 1px solid #444;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #e0e0e0;
+}
+
+.rank-top {
+    background: rgba(229, 9, 20, 0.18);
+    border-color: #e50914;
+    color: #ff9399;
 }
 
 .text-secondary {
@@ -140,5 +318,17 @@ form.row {
 
     .box {
         padding: 15px;
+    }
+
+    .large {
+        height: 280px;
+    }
+
+    .action-area {
+        width: 100%;
+    }
+
+    .action-area .btn {
+        width: 100%;
     }
 }

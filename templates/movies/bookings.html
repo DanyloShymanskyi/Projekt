@@ -1,26 +1,37 @@
 <section class="mb-4">
-    <h2 class="h4">Moje zapisy na seanse</h2>
+    <h2 class="h4 mb-3">Moje zapisy na seanse</h2>
     {% if shows_ready %}
-        {% for show in my_shows %}
-            <article class="box mb-3">
-                <h3 class="h5"><a href="{% url 'detail' show.film.pk %}#seanse">{{ show.film.title }}</a></h3>
-                <p>{{ show.date|date:'d.m.Y H:i' }} · {{ show.place }}</p>
-                {% url 'leave_show' show.pk as leave_url %}
-                {% if show.closed %}
-                    <p class="mb-0 text-secondary">Zapisy na ten seans są zamknięte.</p>
-                {% elif leave_url %}
-                    <form method="post" action="{{ leave_url }}">
-                        {% csrf_token %}
-                        <button class="btn btn-outline-light" type="submit">Anuluj zapis</button>
-                    </form>
-                {% else %}
-                    <p class="mb-0 text-secondary">Anulowanie zapisu jest chwilowo niedostępne.</p>
-                {% endif %}
-            </article>
-        {% empty %}
-            <p>Nie masz zapisów na seanse. <a href="{% url 'catalog' %}">Przejdź do katalogu</a>.</p>
-        {% endfor %}
+        <div class="d-flex flex-column gap-3">
+            {% for show in my_shows %}
+                <article class="box box-interactive d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <h3 class="h5 mb-1"><a href="{% url 'detail' show.film.pk %}#seanse">{{ show.film.title }}</a></h3>
+                        <p class="mb-2 text-secondary">{{ show.date|date:'d.m.Y H:i' }} · <span class="text-light">{{ show.place }}</span></p>
+                        {% if show.closed %}
+                            <span class="status-pill status-closed">Zapisy zamknięte</span>
+                        {% else %}
+                            <span class="status-pill status-joined">Aktywny zapis</span>
+                        {% endif %}
+                    </div>
+                    <div class="action-area text-md-end">
+                        {% url 'leave_show' show.pk as leave_url %}
+                        {% if show.closed %}
+                            <p class="mb-0 text-secondary small">Zapisy na ten seans są zamknięte.</p>
+                        {% elif leave_url %}
+                            <form class="m-0" method="post" action="{{ leave_url }}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-light btn-sm" type="submit">Anuluj zapis</button>
+                            </form>
+                        {% else %}
+                            <p class="mb-0 text-secondary small">Anulowanie zapisu jest chwilowo niedostępne.</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="box text-secondary">Nie masz zapisów na seanse. <a href="{% url 'catalog' %}">Przejdź do katalogu</a>.</div>
+            {% endfor %}
+        </div>
     {% else %}
-        <p class="text-secondary">Zapisy na seanse nie są jeszcze dostępne.</p>
+        <div class="box text-secondary">Zapisy na seanse nie są jeszcze dostępne.</div>
     {% endif %}
 </section>

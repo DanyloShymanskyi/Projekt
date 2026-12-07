@@ -1,29 +1,33 @@
 {% extends 'base.html' %}
 {% block title %}Katalog — Ocena filmów{% endblock %}
 {% block content %}
-<h1>Filmy i seriale</h1>
-<p class="text-secondary">Wybierz tytuł, sprawdź opinie i dodaj swoją ocenę.</p>
-<form method="get" class="box row g-3 mb-4">
-    <div class="col-sm-4">
-        <label for="kind" class="form-label">Typ</label>
-        <select id="kind" name="kind" class="form-select">
-            <option value="">Wszystkie</option>
-            <option value="film" {% if kind == 'film' %}selected{% endif %}>Film</option>
-            <option value="serial" {% if kind == 'serial' %}selected{% endif %}>Serial</option>
-        </select>
-    </div>
-    <div class="col-sm-4">
-        <label for="genre" class="form-label">Gatunek</label>
-        <select id="genre" name="genre" class="form-select">
-            <option value="">Wszystkie</option>
-            {% for g in genres %}
-                <option value="{{ g }}" {% if genre == g %}selected{% endif %}>{{ g }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-sm-4 d-flex align-items-end gap-2">
-        <button class="btn btn-primary" type="submit">Filtruj</button>
-        <a class="btn btn-outline-secondary" href="{% url 'catalog' %}">Wyczyść</a>
+<div class="mb-4">
+    <h1 class="mb-1">Filmy i seriale</h1>
+    <p class="text-secondary mb-0">Wybierz tytuł, sprawdź opinie, zapisz się na seans i dodaj swoją ocenę.</p>
+</div>
+<form method="get" class="box mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-4">
+            <label for="kind" class="form-label">Typ</label>
+            <select id="kind" name="kind" class="form-select">
+                <option value="">Wszystkie</option>
+                <option value="film" {% if kind == 'film' %}selected{% endif %}>Film</option>
+                <option value="serial" {% if kind == 'serial' %}selected{% endif %}>Serial</option>
+            </select>
+        </div>
+        <div class="col-sm-4">
+            <label for="genre" class="form-label">Gatunek</label>
+            <select id="genre" name="genre" class="form-select">
+                <option value="">Wszystkie</option>
+                {% for g in genres %}
+                    <option value="{{ g }}" {% if genre == g %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-4 d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Filtruj</button>
+            <a class="btn btn-outline-secondary" href="{% url 'catalog' %}">Wyczyść</a>
+        </div>
     </div>
 </form>
 <div class="row g-4">
@@ -33,18 +37,27 @@
                 {% if film.poster %}
                     <img class="poster card-img-top" src="{{ film.poster }}" alt="Plakat: {{ film.title }}" loading="lazy">
                 {% else %}
-                    <div class="poster empty">Brak plakatu</div>
+                    <div class="poster card-img-top empty">Brak plakatu</div>
                 {% endif %}
-                <div class="card-body">
-                    <h2 class="h5"><a href="{% url 'detail' film.pk %}">{{ film.title }}</a></h2>
-                    <p class="text-secondary">{{ film.get_kind_display }} · {{ film.genre }} · {{ film.year }}</p>
-                    <p>{{ film.description|truncatewords:25 }}</p>
-                    <p class="mb-0"><strong>{% if film.average_rating %}{{ film.average_rating|floatformat:1 }} / 10{% else %}Brak ocen{% endif %}</strong></p>
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5 mb-2"><a href="{% url 'detail' film.pk %}">{{ film.title }}</a></h2>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <span class="meta-pill">{{ film.get_kind_display }}</span>
+                        <span class="meta-pill">{{ film.genre }}</span>
+                        <span class="meta-pill">{{ film.year }}</span>
+                    </div>
+                    <p class="text-secondary small mb-3">{{ film.description|truncatewords:25 }}</p>
+                    <div class="mt-auto pt-2 border-top border-secondary-subtle d-flex justify-content-between align-items-center gap-2">
+                        <span class="rating-badge">{% if film.average_rating %}{{ film.average_rating|floatformat:1 }} / 10{% else %}Brak ocen{% endif %}</span>
+                        <a class="btn btn-outline-secondary btn-sm" href="{% url 'detail' film.pk %}">Szczegóły</a>
+                    </div>
                 </div>
             </article>
         </div>
     {% empty %}
-        <p>Brak filmów i seriali do wyświetlenia.</p>
+        <div class="col-12">
+            <div class="box text-secondary">Brak filmów i seriali do wyświetlenia.</div>
+        </div>
     {% endfor %}
 </div>
 {% endblock %}

@@ -1,21 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}Ranking — Ocena filmów{% endblock %}
 {% block content %}
-<h1>Ranking Top 10</h1>
-<p class="text-secondary">Najwyżej oceniane filmy i seriale.</p>
+<div class="mb-4">
+    <h1 class="mb-1">Ranking Top 10</h1>
+    <p class="text-secondary mb-0">Najwyżej oceniane filmy i seriale na podstawie głosów użytkowników.</p>
+</div>
 {% for film in films %}
-    <article class="box mb-3 d-flex flex-wrap align-items-center gap-3">
-        <span class="h4 mb-0">{{ forloop.counter }}.</span>
+    <article class="box box-interactive mb-3 d-flex flex-wrap align-items-center gap-3">
+        <span class="rank-num {% if forloop.counter <= 3 %}rank-top{% endif %}">{{ forloop.counter }}.</span>
         <div class="me-auto">
-            <h2 class="h5"><a href="{% url 'detail' film.pk %}">{{ film.title }}</a></h2>
-            <p class="mb-0 text-secondary">{{ film.get_kind_display }} · {{ film.genre }} · {{ film.year }}</p>
+            <h2 class="h5 mb-1"><a href="{% url 'detail' film.pk %}">{{ film.title }}</a></h2>
+            <p class="mb-0 text-secondary small">{{ film.get_kind_display }} · {{ film.genre }} · {{ film.year }}</p>
         </div>
-        <div>
-            <strong>{{ film.average_rating|floatformat:1 }} / 10</strong>
-            <p class="mb-0 small text-secondary">Liczba ocen: {{ film.review_count }}</p>
+        <div class="text-sm-end">
+            <span class="rating-badge">{{ film.average_rating|floatformat:1 }} / 10</span>
+            <p class="mb-0 mt-1 small text-secondary">Liczba ocen: {{ film.review_count }}</p>
         </div>
     </article>
 {% empty %}
-    <p>Ranking pojawi się po dodaniu pierwszych ocen.</p>
+    <div class="box text-secondary">Ranking pojawi się po dodaniu pierwszych ocen.</div>
 {% endfor %}
 {% endblock %}

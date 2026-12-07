@@ -1,42 +1,65 @@
 <section class="box mb-4" id="seanse">
-    <h2 class="h4">Seanse i zapisy</h2>
+    <div class="mb-3">
+        <h2 class="h4 mb-1">Seanse i zapisy</h2>
+        <p class="text-secondary small mb-0">Sprawdź dostępne terminy, liczbę wolnych miejsc i zarządzaj swoim udziałem.</p>
+    </div>
     {% if shows_ready %}
-        {% for show in shows %}
-            <article class="border-top pt-3 mt-3">
-                <h3 class="h5">{{ show.date|date:'d.m.Y H:i' }}</h3>
-                <p>Miejsce: {{ show.place }}</p>
-                <p>Wolne miejsca: {{ show.free }}</p>
-                {% url 'join_show' show.pk as join_url %}
-                {% url 'leave_show' show.pk as leave_url %}
-                {% if show.closed %}
-                    <p class="mb-0 text-secondary">Zapisy na ten seans są zamknięte.</p>
-                {% elif show.joined %}
-                    <p>Jesteś zapisany na ten seans.</p>
-                    {% if leave_url %}
-                        <form method="post" action="{{ leave_url }}">
-                            {% csrf_token %}
-                            <button class="btn btn-outline-light" type="submit">Anuluj zapis</button>
-                        </form>
-                    {% else %}
-                        <p class="mb-0 text-secondary">Anulowanie zapisu jest chwilowo niedostępne.</p>
-                    {% endif %}
-                {% elif show.free <= 0 %}
-                    <p class="mb-0 text-secondary">Brak wolnych miejsc.</p>
-                {% elif not user.is_authenticated %}
-                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się, aby się zapisać</a>
-                {% elif join_url %}
-                    <form method="post" action="{{ join_url }}">
-                        {% csrf_token %}
-                        <button class="btn btn-primary" type="submit">Zapisz się na seans</button>
-                    </form>
-                {% else %}
-                    <p class="mb-0 text-secondary">Zapisy są chwilowo niedostępne.</p>
-                {% endif %}
-            </article>
-        {% empty %}
-            <p class="mb-0">Nie ma jeszcze zaplanowanych seansów.</p>
-        {% endfor %}
+        <div class="d-flex flex-column gap-3">
+            {% for show in shows %}
+                <article class="item-card d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <h3 class="h5 mb-1">{{ show.date|date:'d.m.Y H:i' }}</h3>
+                        <p class="mb-2 text-secondary">Miejsce: <span class="text-light">{{ show.place }}</span></p>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="status-pill {% if show.closed %}status-closed{% elif show.free <= 0 %}status-full{% else %}status-open{% endif %}">
+                                Wolne miejsca: {{ show.free }}
+                            </span>
+                            {% if show.seats %}
+                                <span class="status-pill">Zapisanych: {{ show.total }} / {{ show.seats }}</span>
+                            {% endif %}
+                            {% if show.closed %}
+                                <span class="status-pill status-closed">Zamknięte</span>
+                            {% elif show.joined %}
+                                <span class="status-pill status-joined">Zapisany</span>
+                            {% elif show.free <= 0 %}
+                                <span class="status-pill status-full">Komplet</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="action-area text-md-end">
+                        {% url 'join_show' show.pk as join_url %}
+                        {% url 'leave_show' show.pk as leave_url %}
+                        {% if show.closed %}
+                            <p class="mb-0 text-secondary small">Zapisy na ten seans są zamknięte.</p>
+                        {% elif show.joined %}
+                            <p class="mb-2 small text-light">Jesteś zapisany na ten seans.</p>
+                            {% if leave_url %}
+                                <form class="m-0" method="post" action="{{ leave_url }}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-light btn-sm" type="submit">Anuluj zapis</button>
+                                </form>
+                            {% else %}
+                                <p class="mb-0 text-secondary small">Anulowanie zapisu jest chwilowo niedostępne.</p>
+                            {% endif %}
+                        {% elif show.free <= 0 %}
+                            <p class="mb-0 text-secondary small">Brak wolnych miejsc.</p>
+                        {% elif not user.is_authenticated %}
+                            <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}?next={{ request.path|urlencode }}">Zaloguj się, aby się zapisać</a>
+                        {% elif join_url %}
+                            <form class="m-0" method="post" action="{{ join_url }}">
+                                {% csrf_token %}
+                                <button class="btn btn-primary" type="submit">Zapisz się na seans</button>
+                            </form>
+                        {% else %}
+                            <p class="mb-0 text-secondary small">Zapisy są chwilowo niedostępne.</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">Nie ma jeszcze zaplanowanych seansów.</div>
+            {% endfor %}
+        </div>
     {% else %}
-        <p class="mb-0 text-secondary">Zapisy na seanse nie są jeszcze dostępne.</p>
+        <div class="empty-state">Zapisy na seanse nie są jeszcze dostępne.</div>
     {% endif %}
 </section>
