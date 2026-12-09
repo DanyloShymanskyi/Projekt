@@ -5,5 +5,7 @@ db.sqlite3
 db.sqlite3-*
 .env
 staticfiles/
+sent_emails/
+screeny/
 .idea/
 .vscode/

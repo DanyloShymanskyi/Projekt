@@ -55,9 +55,38 @@ class Booking(models.Model):
     show = models.ForeignKey(Show, on_delete=models.CASCADE, related_name='bookings')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='bookings')
     created = models.DateTimeField(auto_now_add=True)
+    reminder_sent = models.DateTimeField('wysłano przypomnienie', null=True, blank=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['show', 'user'], name='one_booking_per_user')]
 
     def __str__(self):
         return f'{self.user} - {self.show}'
+
+
+class ReminderLog(models.Model):
+    show = models.ForeignKey(Show, on_delete=models.CASCADE, related_name='reminder_logs', verbose_name='seans')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reminder_logs', verbose_name='użytkownik')
+    recipient_email = models.EmailField('adresat')
+    subject = models.CharField('temat', max_length=200)
+    body = models.TextField('treść')
+    sent_at = models.DateTimeField('data wysłania', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-sent_at', '-id']
+
+    def __str__(self):
+        return f'{self.recipient_email} - {self.show}'
+
+
+class WatchlistItem(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='watchlist', verbose_name='użytkownik')
+    production = models.ForeignKey(Production, on_delete=models.CASCADE, related_name='watchlisted_by', verbose_name='produkcja')
+    created = models.DateTimeField('dodano', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created', '-id']
+        constraints = [models.UniqueConstraint(fields=['user', 'production'], name='one_watchlist_per_user')]
+
+    def __str__(self):
+        return f'{self.user} - {self.production}'
