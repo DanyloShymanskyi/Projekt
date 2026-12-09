@@ -21,6 +21,11 @@
                                 <span class="status-pill status-closed">Zamknięte</span>
                             {% elif show.joined %}
                                 <span class="status-pill status-joined">Zapisany</span>
+                                {% if show.reminder_sent %}
+                                    <span class="status-pill status-joined">Przypomnienie: {{ show.reminder_sent|date:'d.m.Y H:i' }}</span>
+                                {% elif user.is_authenticated and user.email %}
+                                    <span class="status-pill">Przypomnienie e-mail zaplanowane</span>
+                                {% endif %}
                             {% elif show.free <= 0 %}
                                 <span class="status-pill status-full">Komplet</span>
                             {% endif %}
@@ -29,15 +34,25 @@
                     <div class="action-area text-md-end">
                         {% url 'join_show' show.pk as join_url %}
                         {% url 'leave_show' show.pk as leave_url %}
+                        {% url 'send_my_reminder' show.pk as remind_url %}
                         {% if show.closed %}
                             <p class="mb-0 text-secondary small">Zapisy na ten seans są zamknięte.</p>
                         {% elif show.joined %}
                             <p class="mb-2 small text-light">Jesteś zapisany na ten seans.</p>
                             {% if leave_url %}
-                                <form class="m-0" method="post" action="{{ leave_url }}">
-                                    {% csrf_token %}
-                                    <button class="btn btn-outline-light btn-sm" type="submit">Anuluj zapis</button>
-                                </form>
+                                <div class="action-buttons">
+                                    {% if remind_url and not show.reminder_sent %}
+                                        <form class="m-0" method="post" action="{{ remind_url }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.path }}#seanse">
+                                            <button class="btn btn-outline-secondary btn-sm" type="submit">Wyślij przypomnienie</button>
+                                        </form>
+                                    {% endif %}
+                                    <form class="m-0" method="post" action="{{ leave_url }}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-outline-light btn-sm" type="submit">Anuluj zapis</button>
+                                    </form>
+                                </div>
                             {% else %}
                                 <p class="mb-0 text-secondary small">Anulowanie zapisu jest chwilowo niedostępne.</p>
                             {% endif %}

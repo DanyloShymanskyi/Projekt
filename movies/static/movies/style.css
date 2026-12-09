@@ -304,11 +304,35 @@ form.row {
 }
 
 .form input:focus, .form select:focus, .form textarea:focus,
-.form-select:focus {
+.form-select:focus, .form-control:focus {
     outline: 2px solid #ff6870;
     outline-offset: 2px;
     border-color: #ff6870;
     box-shadow: none;
+}
+
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.reminder-body {
+    white-space: pre-line;
+    font-size: 0.9rem;
+    color: #ccc;
+    background: #141414;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.error-code {
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: #e50914;
+    line-height: 1;
 }
 
 @media (max-width: 575px) {
@@ -328,7 +352,13 @@ form.row {
         width: 100%;
     }
 
-    .action-area .btn {
+    .action-area .btn,
+    .action-buttons .btn,
+    .action-buttons form {
         width: 100%;
+    }
+
+    .action-buttons {
+        justify-content: stretch;
     }
 }

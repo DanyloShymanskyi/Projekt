@@ -7,7 +7,11 @@
 </div>
 <form method="get" class="box mb-4">
     <div class="row g-3 align-items-end">
-        <div class="col-sm-4">
+        <div class="col-md-4">
+            <label for="q" class="form-label">Szukaj</label>
+            <input id="q" name="q" type="search" class="form-control" value="{{ q }}" placeholder="Tytuł lub fragment opisu...">
+        </div>
+        <div class="col-sm-6 col-md-2">
             <label for="kind" class="form-label">Typ</label>
             <select id="kind" name="kind" class="form-select">
                 <option value="">Wszystkie</option>
@@ -15,7 +19,7 @@
                 <option value="serial" {% if kind == 'serial' %}selected{% endif %}>Serial</option>
             </select>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-6 col-md-3">
             <label for="genre" class="form-label">Gatunek</label>
             <select id="genre" name="genre" class="form-select">
                 <option value="">Wszystkie</option>
@@ -24,9 +28,21 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-sm-4 d-flex flex-wrap gap-2">
+        <div class="col-sm-6 col-md-3">
+            <label for="sort" class="form-label">Sortowanie</label>
+            <select id="sort" name="sort" class="form-select">
+                <option value="" {% if not sort %}selected{% endif %}>Alfabetycznie (A–Z)</option>
+                <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Najwyżej oceniane</option>
+                <option value="year_desc" {% if sort == 'year_desc' %}selected{% endif %}>Najnowsze</option>
+                <option value="year_asc" {% if sort == 'year_asc' %}selected{% endif %}>Najstarsze</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex flex-wrap align-items-center gap-2 pt-1">
             <button class="btn btn-primary" type="submit">Filtruj</button>
             <a class="btn btn-outline-secondary" href="{% url 'catalog' %}">Wyczyść</a>
+            {% if q or kind or genre or sort %}
+                <span class="text-secondary small ms-sm-auto">Aktywne filtry lub sortowanie</span>
+            {% endif %}
         </div>
     </div>
 </form>

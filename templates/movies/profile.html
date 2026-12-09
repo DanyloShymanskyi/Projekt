@@ -8,7 +8,79 @@
     </div>
     <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog' %}">Przejdź do katalogu</a>
 </section>
+
+<section class="box mb-4" id="przypomnienia">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h4 mb-0">Przypomnienia mailowe</h2>
+        {% if user.email %}
+            <span class="status-pill status-joined">Aktywne: {{ user.email }}</span>
+        {% else %}
+            <span class="status-pill status-full">Brak adresu e-mail</span>
+        {% endif %}
+    </div>
+    <p class="text-secondary small mb-3">Ustaw adres e-mail, na który aplikacja będzie wysyłać przypomnienia o nadchodzących seansach.</p>
+    {% url 'update_email' as update_email_url %}
+    {% if update_email_url and email_form %}
+        <form class="form" method="post" action="{{ update_email_url }}">
+            {% csrf_token %}
+            {{ email_form.as_p }}
+            <button class="btn btn-primary btn-sm" type="submit">Zapisz adres e-mail</button>
+        </form>
+    {% else %}
+        <p class="mb-0 text-secondary small">Konfiguracja przypomnień mailowych będzie dostępna po połączeniu z backendem.</p>
+    {% endif %}
+</section>
+
 {% include 'movies/bookings.html' %}
+
+<section class="mb-4" id="watchlista">
+    <h2 class="h4 mb-3">Lista „Do obejrzenia” <span class="text-secondary small">({{ watchlist|length }})</span></h2>
+    {% if watchlist %}
+        <div class="d-flex flex-column gap-3">
+            {% for item in watchlist %}
+                <article class="box box-interactive d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <h3 class="h5 mb-1"><a href="{% url 'detail' item.production.pk %}">{{ item.production.title }}</a></h3>
+                        <p class="mb-0 text-secondary small">{{ item.production.get_kind_display }} · {{ item.production.genre }} · {{ item.production.year }}</p>
+                    </div>
+                    <div class="action-area text-md-end">
+                        {% url 'toggle_watchlist' item.production.pk as watchlist_url %}
+                        {% if watchlist_url %}
+                            <form class="m-0" method="post" action="{{ watchlist_url }}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'profile' %}#watchlista">
+                                <button class="btn btn-outline-secondary btn-sm" type="submit">Usuń z listy</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="box text-secondary">Twoja lista „Do obejrzenia” jest pusta. <a href="{% url 'catalog' %}">Wybierz tytuł w katalogu</a>.</div>
+    {% endif %}
+</section>
+
+<section class="mb-4" id="historia-przypomnien">
+    <h2 class="h4 mb-3">Wysłane przypomnienia e-mail <span class="text-secondary small">({{ my_reminders|length }})</span></h2>
+    {% if my_reminders %}
+        <div class="d-flex flex-column gap-3">
+            {% for log in my_reminders %}
+                <article class="box">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h3 class="h6 mb-0">{{ log.subject }}</h3>
+                        <span class="status-pill status-joined">{{ log.sent_at|date:'d.m.Y H:i' }}</span>
+                    </div>
+                    <p class="text-secondary small mb-2">Adresat: <strong class="text-light">{{ log.recipient_email }}</strong></p>
+                    <div class="reminder-body">{{ log.body }}</div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="box text-secondary">Nie wysłano jeszcze żadnych przypomnień e-mail na Twoje konto.</div>
+    {% endif %}
+</section>
+
 <section>
     <h2 class="h4 mb-3">Twoje oceny i opinie</h2>
     {% for review in reviews %}

@@ -20,9 +20,22 @@
                 <span class="meta-pill">{{ film.genre }}</span>
                 <span class="meta-pill">{{ film.year }}</span>
             </div>
-            <p class="mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                 <span class="rating-badge">{% if average %}Średnia: {{ average|floatformat:1 }} / 10{% else %}Brak ocen{% endif %}</span>
-            </p>
+                {% url 'toggle_watchlist' film.pk as watchlist_url %}
+                {% if user.is_authenticated and watchlist_url %}
+                    <form class="m-0" method="post" action="{{ watchlist_url }}">
+                        {% csrf_token %}
+                        {% if in_watchlist %}
+                            <button class="btn btn-outline-light btn-sm" type="submit">&#9733; Na liście „Do obejrzenia” ({{ watchlist_count }})</button>
+                        {% else %}
+                            <button class="btn btn-outline-secondary btn-sm" type="submit">&#9734; Dodaj do „Do obejrzenia” ({{ watchlist_count }})</button>
+                        {% endif %}
+                    </form>
+                {% elif watchlist_count %}
+                    <span class="status-pill">Na liście „Do obejrzenia”: {{ watchlist_count }}</span>
+                {% endif %}
+            </div>
             <div>{{ film.description|linebreaks }}</div>
         </div>
     </div>

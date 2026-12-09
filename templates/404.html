@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Nie znaleziono strony (404) — Ocena filmów{% endblock %}
+{% block content %}
+<section class="box account text-center py-5">
+    <p class="error-code mb-2">404</p>
+    <h1 class="h3 mb-2">Nie znaleziono strony</h1>
+    <p class="text-secondary mb-4">Szukany film, seans lub podstrona nie istnieje albo została usunięta.</p>
+    <a class="btn btn-primary" href="{% url 'catalog' %}">Wróć do katalogu</a>
+</section>
+{% endblock %}
