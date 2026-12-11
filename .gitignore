@@ -7,5 +7,6 @@ db.sqlite3-*
 staticfiles/
 sent_emails/
 screeny/
+*.docx
 .idea/
 .vscode/
